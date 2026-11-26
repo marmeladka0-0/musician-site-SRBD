@@ -23,6 +23,7 @@
 		"@sveltejs/kit": "^2.50.1",
 		"@sveltejs/vite-plugin-svelte": "^6.2.4",
 		"@tailwindcss/vite": "^4.1.18",
+		"@types/mssql": "^12.3.0",
 		"@types/node": "^22.19.7",
 		"autoprefixer": "^10.5.2",
 		"daisyui": "^5.5.14",
@@ -44,6 +45,7 @@
 	},
 	"dependencies": {
 		"@emailjs/browser": "^4.4.1",
+		"mssql": "^12.7.14",
 		"swiper": "^12.1.1"
 	}
 }

@@ -1,9 +1,10 @@
 <script lang="ts">
     import { m } from '$lib/paraglide/messages.js';
     import { getLocale } from '$lib/paraglide/runtime.js';
-    import type { PageProps } from './$types';
+    import AddConcertForm from '$lib/components/ui/AddConcertForm.svelte';
+    import type { ActionData, PageData } from './$types';
 
-    let { data }: PageProps = $props();
+    let { data, form }: { data: PageData; form: ActionData } = $props();
 </script>
 
 <svelte:head>
@@ -36,7 +37,7 @@
     </div>
 
     <div class="space-y-4">
-        {#each data.concerts as concert, index (concert.date + index)}
+        {#each data.concerts as concert (concert.id)}
             <div class="flex min-h-[120px] w-full items-center justify-between gap-3 rounded-lg border border-white/10 bg-black/30 p-4 transition-all hover:bg-black/40 md:gap-6 md:p-6">
                 <div class=" flex min-w-[50px] flex-col items-center justify-center border-r border-base-content/10 pr-2 md:pr-8 text-white">
                     <span class="text-3xl leading-none font-medium tracking-tighter opacity-90">
@@ -57,16 +58,21 @@
                         {concert.city}{#if concert.country}, {concert.country}{/if}
                     </h4>
 
-                    {#if concert.program}
+                    {#if concert.title}
                         <p class="mt-2 text-[9px] tracking-widest opacity-50 transition-all duration-700 group-hover:opacity-80">
-                            {concert.program}
+                            {concert.title}
                         </p>
                     {/if}
                 </div>
 
-                <div class="flex w-auto items-center justify-end">
-                    {#if concert.link}
-                        <a href={concert.link} target="_blank" rel="noopener noreferrer" class="btn rounded-2xl border-none bg-transparent px-2 text-xs font-normal tracking-widest text-white/80 shadow-none transition-all duration-300 hover:bg-white/5 hover:text-primary focus:outline-none md:px-6 md:btn-sm">
+                <div class="flex w-auto items-center gap-3 justify-end">
+                    {#if concert.price !== null && concert.price !== undefined}
+                        <span class="text-xs font-light tracking-widest text-white/60">
+                            {concert.price.toFixed(2)} €
+                        </span>
+                    {/if}
+                    {#if concert.ticketLink}
+                        <a href={concert.ticketLink} target="_blank" rel="noopener noreferrer" class="btn rounded-2xl border-none bg-transparent px-2 text-xs font-normal tracking-widest text-white/80 shadow-none transition-all duration-300 hover:bg-white/5 hover:text-primary focus:outline-none md:px-6 md:btn-sm">
                             INFO
                         </a>
                     {/if}
@@ -74,14 +80,14 @@
             </div>
         {/each}
     </div>
-    <!-- <div class="mt-4 flex justify-center pt-8">
-        <a
-            href="/#concerts"
-            class="group flex items-center gap-2 rounded-2xl border-none bg-transparent px-4 py-2 text-xs font-normal tracking-widest text-white/40 uppercase transition-all duration-300 hover:bg-white/5 hover:text-primary focus:outline-none"
-        >
-            <span class="text-base-content/40 transition-colors group-hover:text-primary">
-                {m.back_long()}
-            </span>
-        </a>
-    </div> -->
+
+    <section class="mt-20 w-full border-t border-white/10 pt-12">
+        <div class="mb-8 flex items-center justify-center gap-4 opacity-70">
+            <h2 class="text-center text-lg font-normal tracking-[0.5em] uppercase">
+                {m.add_concert_title()}
+            </h2>
+        </div>
+
+        <AddConcertForm {form} projects={data.projects} idPrefix="concerts-page" />
+    </section>
 </main>

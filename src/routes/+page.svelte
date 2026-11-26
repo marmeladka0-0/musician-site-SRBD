@@ -2,7 +2,7 @@
 	import Icon from '@iconify/svelte';
 	import type { PageProps } from './$types';
 	import { m } from '$lib/paraglide/messages.js';
-	import { getLocale } from '$lib/paraglide/runtime.js';
+	import { getLocale, localizeHref } from '$lib/paraglide/runtime.js';
 	import { onMount } from 'svelte';
 	import { register } from 'swiper/element/bundle';
 	import type { SwiperOptions } from 'swiper/types';
@@ -19,33 +19,9 @@
 
 	let isOpaqueOverlay = $derived(innerHeight === 0 ? false : scrollY > innerHeight * 0.2);
 
-	let videos1 = [
-		{ id: 'video4', title: 'Pablo de Sarasate "Navarra" - Trio SVITA', videoId: 'JKCSseSa4CY' },
-		{ id: 'video5', title: 'Oy ya znayu/ Ой я знаю - Duo Spivograï', videoId: 'NynXtGhj-dU' },
-		{
-			id: 'video6',
-			title:
-				'J.S. Bach - Allegro, Marc Hervieux (flûte à bec) et Bogdan Nesterenko (accordéon de concert)',
-			videoId: 'cQ8ZzzPloXc'
-		},
-		{
-			id: 'video1',
-			title: 'Moussorgski "La Grande Porte de Kiev" / Bogdan Nesterenko, accordéon bayan',
-			videoId: 'HgQPZRY2aic'
-		},
-		{
-			id: 'video2',
-			title: 'Ukraine la musique et la guerre. Bogdan Nesterenko dans Mélodies Nocturnes.',
-			videoId: '3OjadYgRVUg'
-		},
-		{
-			id: 'video3',
-			title: 'Aftermovie Récital Classique de Bogdan Nesterenko - 6 Mai 2018',
-			videoId: 'uuC-SMsnMWw'
-		}
-	];
-
-	let videos = [...videos1, ...videos1, ...videos1];
+	let videos = $derived(
+		data.videos.length > 0 ? [...data.videos, ...data.videos, ...data.videos] : []
+	);
 
 	let playingVideoId = $state<number | null>(null);
 
@@ -178,57 +154,6 @@
 		}
 	];
 
-	const projects = [
-		{
-			id: 1,
-			slug: 'trio-svita',
-			title: 'TRIO SViTA',
-			img: imageModules['/src/lib/assets/projects/1201 SVITA.webp']?.default
-		},
-		{
-			id: 2,
-			slug: 'pan-bayan',
-			title: 'PAN & BAYAN',
-			img: imageModules['/src/lib/assets/projects/1301 Pan Bayan.webp']?.default
-		},
-		{
-			id: 3,
-			slug: 'juliette-de-massy',
-			title: 'Avec Juliette DE MASSY',
-			img: imageModules['/src/lib/assets/projects/1412 Ju.webp']?.default
-		},
-		{
-			id: 4,
-			slug: 'olga-vojnovic',
-			title: 'Avec Olga VOJNOVIC',
-			img: imageModules['/src/lib/assets/projects/1501 Olga.webp']?.default
-		},
-		{
-			id: 5,
-			slug: 'dialogue-insolite',
-			title: 'DIALOGUE INSOLITE',
-			img: imageModules['/src/lib/assets/projects/1601 Marc.webp']?.default
-		},
-		{
-			id: 6,
-			slug: 'orgue-accordion',
-			title: 'ORGUE et ACCORDÉON',
-			img: imageModules['/src/lib/assets/projects/1701 Jan.webp']?.default
-		},
-		{
-			id: 7,
-			slug: 'rafraichis',
-			title: 'RAFRAÎCHIS AUSSI LE SOL NU',
-			img: imageModules['/src/lib/assets/projects/RAFRAÎCHIS.webp']?.default
-		},
-		{
-			id: 8,
-			slug: 'chant-du-cygne',
-			title: 'LE CHANT DU CYGNE',
-			img: imageModules['/src/lib/assets/projects/Le chant du cygne_cropped.webp']?.default
-		}
-	];
-
 	let isSending = $state(false);
 
 	onMount(() => {
@@ -327,7 +252,7 @@
 		</div>
 
 		<div class="space-y-4">
-			{#each data.concerts as concert, index (concert.date + index)}
+			{#each data.concerts as concert (concert.id)}
 				<div
 					class="flex min-h-[120px] w-full items-center justify-between gap-3 rounded-lg border border-white/10 bg-black/30 p-4 transition-all hover:bg-black/40 md:gap-6 md:p-6"
 				>
@@ -358,19 +283,24 @@
 							{concert.city}{#if concert.country}, {concert.country}{/if}
 						</h4>
 
-						{#if concert.program}
+						{#if concert.title}
 							<p
 								class="mt-2 text-[9px] tracking-widest text-base-content/40 transition-all duration-700 group-hover:text-base-content/60"
 							>
-								{concert.program}
+								{concert.title}
 							</p>
 						{/if}
 					</div>
 
-					<div class="flex w-auto items-center justify-end">
-						{#if concert.link}
+					<div class="flex w-auto items-center gap-3 justify-end">
+						{#if concert.price !== null && concert.price !== undefined}
+							<span class="text-xs font-light tracking-widest text-base-content/60">
+								{concert.price.toFixed(2)} €
+							</span>
+						{/if}
+						{#if concert.ticketLink}
 							<a
-								href={concert.link}
+								href={concert.ticketLink}
 								target="_blank"
 								rel="noopener noreferrer"
 								class="btn rounded-2xl border-none bg-transparent px-2 text-xs font-normal tracking-widest text-white/80 shadow-none transition-all duration-300 hover:bg-white/5 hover:text-primary focus:outline-none md:px-6 md:btn-sm"
@@ -385,7 +315,7 @@
 		{#if data.hasMoreConcerts}
             <div class="mt-4 flex justify-center pt-8">
                 <a
-                    href="/concerts"
+                    href={localizeHref('/concerts')}
                     class="group flex items-center gap-2 rounded-2xl border-none bg-transparent px-4 py-2 text-xs font-normal tracking-widest text-white/40 uppercase transition-all duration-300 hover:bg-white/5 hover:text-primary focus:outline-none"
                 >
                     <span class="text-base-content/40 transition-colors group-hover:text-primary">
@@ -394,6 +324,95 @@
                 </a>
             </div>
         {/if}
+
+		<!-- Find Most Expensive Ticket by Date -->
+		<div class="mt-12 rounded-lg border border-white/10 bg-black/30 p-6 backdrop-blur-md">
+			<div class="mb-4 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+				<div>
+					<h3 class="text-xs font-normal tracking-[0.25em] text-base-content/70 uppercase">
+						{m.max_ticket_title()}
+					</h3>
+					<p class="mt-1 text-[11px] font-light tracking-wide text-base-content/40">
+						{m.max_ticket_subtitle()}
+					</p>
+				</div>
+
+				<form
+					method="GET"
+					action="{localizeHref('/')}#concerts"
+					data-sveltekit-noscroll
+					data-sveltekit-keepfocus
+					class="flex items-center gap-2"
+				>
+					<input
+						type="date"
+						name="ticketDate"
+						aria-label={m.max_ticket_date_label()}
+						value={data.ticketDate || '2026-12-26'}
+						class="input input-sm rounded-none border-none input-ghost bg-white/5 text-xs text-base-content/80 focus:bg-white/10 focus:outline-none"
+					/>
+					<button
+						type="submit"
+						class="btn btn-sm rounded-2xl border border-white/10 bg-white/5 px-4 text-xs font-normal tracking-widest text-white/80 uppercase shadow-none transition-all duration-300 hover:bg-white/10 hover:text-primary"
+					>
+						{m.max_ticket_search_btn()}
+					</button>
+				</form>
+			</div>
+
+			{#if data.maxTicketError}
+				<div
+					role="alert"
+					class="mt-4 rounded-lg border border-white/30 border-l-2 border-l-white bg-[#0a0a0a]/90 p-4 text-xs text-white/90 backdrop-blur-md"
+				>
+					<span class="block text-[10px] font-medium tracking-[0.25em] text-white uppercase">
+						{m.status_error()}
+					</span>
+					<p class="mt-1 font-light leading-relaxed text-white/80">{data.maxTicketError}</p>
+				</div>
+			{:else if data.maxTicketResult}
+				<div class="mt-6 border-t border-white/10 pt-6">
+					{#if data.maxTicketResult.maxPrice !== null}
+						<div class="text-center">
+							<span class="text-[10px] tracking-[0.3em] text-base-content/40 uppercase">
+								{m.max_ticket_highest_price()} ({data.maxTicketResult.date})
+							</span>
+							<p class="mt-2 text-4xl font-light tracking-tight text-white md:text-5xl">
+								{data.maxTicketResult.maxPrice.toFixed(2)} €
+							</p>
+						</div>
+
+						{#if data.maxTicketResult.details.length > 0}
+							<div class="mt-6 space-y-3">
+								{#each data.maxTicketResult.details as item (item.title + item.time)}
+									<div
+										class="flex items-center justify-between gap-4 rounded-lg border border-white/10 bg-black/40 p-4"
+									>
+										<div>
+											<h4 class="text-sm font-normal tracking-wide text-white/90">
+												{item.title}
+											</h4>
+											<p class="mt-1 text-xs tracking-wider text-base-content/60">
+												{item.city}{#if item.country}, {item.country}{/if}{#if item.time} • {item.time}{/if}
+											</p>
+										</div>
+										{#if item.price !== null}
+											<span class="text-sm font-light tracking-widest text-primary">
+												{item.price.toFixed(2)} €
+											</span>
+										{/if}
+									</div>
+								{/each}
+							</div>
+						{/if}
+					{:else}
+						<p class="text-center text-xs tracking-widest text-base-content/40 uppercase">
+							{m.max_ticket_empty()} ({data.maxTicketResult.date})
+						</p>
+					{/if}
+				</div>
+			{/if}
+		</div>
 	</section>
 
 
@@ -538,10 +557,10 @@
 					<div
 						class="video-wrapper relative aspect-video w-full overflow-hidden rounded-lg border border-white/10 transition-all duration-700"
 					>
-						{#if playingVideoId === index}
+						{#if playingVideoId === index && video.embedUrl}
 							<iframe
 								class="h-full w-full"
-								src="https://www.youtube.com/embed/{video.videoId}?autoplay=1&enablejsapi=1&playsinline=1&rel=0"
+								src="{video.embedUrl}?autoplay=1&enablejsapi=1&playsinline=1&rel=0"
 								title={video.title}
 								frameborder="0"
 								allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen; media-playback-quality"
@@ -549,8 +568,22 @@
 							></iframe>
 						{:else}
 							<img
-								src="https://img.youtube.com/vi/{video.videoId}/hqdefault.jpg"
+								src={video.previewImage ||
+									(video.youtubeId
+										? `https://img.youtube.com/vi/${video.youtubeId}/hqdefault.jpg`
+										: '/poster.webp')}
 								alt={video.title}
+								onerror={(e) => {
+									const img = e.currentTarget as HTMLImageElement;
+									if (img.dataset.fallback === 'done') return;
+									if (video.youtubeId && !img.dataset.fallback) {
+										img.dataset.fallback = 'yt';
+										img.src = `https://img.youtube.com/vi/${video.youtubeId}/hqdefault.jpg`;
+									} else {
+										img.dataset.fallback = 'done';
+										img.src = '/poster.webp';
+									}
+								}}
 								class="h-full w-full object-cover brightness-60 transition-all duration-300"
 								width="480"
 								height="360"
@@ -657,21 +690,28 @@
 		</div>
 
 		<div class="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-5">
-			{#each projects as project (project.id)}
+			{#each data.projects as project (project.id)}
 				<a
-                    href="/projects/{project.slug}"
+                    href={localizeHref(`/projects/${project.id}`)}
                     class="group/proj relative aspect-10/13 block overflow-hidden rounded-xl border border-white/10 bg-base-200/30 transition-all"
                 >
-					<enhanced:img
-						src={project.img}
-						alt={project.title}
+					<img
+						src={project.coverImage || '/poster.webp'}
+						alt={project.name}
+						onerror={(e) => {
+							const img = e.currentTarget as HTMLImageElement;
+							if (!img.dataset.fallback) {
+								img.dataset.fallback = '1';
+								img.src = '/poster.webp';
+							}
+						}}
 						class="h-full w-full object-cover brightness-50 transition-all duration-700 ease-in-out group-hover/proj:scale-105 group-hover/proj:brightness-80"
 					/>
 
 					<div class="absolute inset-0 flex flex-col justify-end p-6 md:p-8">
 						<div class="translate-y-4 opacity-100 transition-all duration-700 ease-out">
 							<p class="text-md mt-2 tracking-wider text-base-content/80 uppercase md:text-sm">
-								{project.title}
+								{project.name}
 							</p>
 						</div>
 					</div>

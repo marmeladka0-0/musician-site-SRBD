@@ -14,12 +14,15 @@
 		{ href: '/#contact', label: m.nav_contact }
 	];
 
+	const activeLocale = $derived(
+		locales.find((l) => page.url.pathname === '/' + l || page.url.pathname.startsWith('/' + l + '/')) || 'fr'
+	);
+
 	function getNextLocaleHref() {
-		const currentLocale = locales.find((l) => page.url.pathname.startsWith('/' + l)) || 'fr';
-		const currentIndex = locales.indexOf(currentLocale);
+		const currentIndex = locales.indexOf(activeLocale);
 		const nextIndex = (currentIndex + 1) % locales.length;
 		const nextLocale = locales[nextIndex];
-		setLocale(currentLocale);
+		setLocale(activeLocale);
 		return localizeHref(page.url.pathname, { locale: nextLocale });
 	}
 
@@ -45,7 +48,7 @@
 		<div class="mx-auto flex w-full max-w-6xl">
 			<div class="flex flex-1 items-center">
 				<a
-					href="/"
+					href={localizeHref('/', { locale: activeLocale })}
 					class="text-base font-medium tracking-widest text-base-content/80 transition-colors hover:text-primary"
 				>
 					BOGDAN NESTERENKO
@@ -58,7 +61,7 @@
 					{#each links as link (link.href)}
 						<li>
 							<a
-								href={link.href as any}
+								href={localizeHref(link.href, { locale: activeLocale }) as any}
 								class="tracking-wide text-base-content/80 transition-colors hover:text-primary"
 							>
 								{link.label()}
@@ -120,7 +123,11 @@
 				<ul class="menu gap-1 text-lg">
 					{#each links as link (link.href)}
 						<li>
-							<a href={link.href as any} onclick={closeDrawer} class="tracking-wide uppercase">
+							<a
+								href={localizeHref(link.href, { locale: activeLocale }) as any}
+								onclick={closeDrawer}
+								class="tracking-wide uppercase"
+							>
 								{link.label()}
 							</a>
 						</li>
